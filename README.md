@@ -11,7 +11,7 @@ Pour une tâche simple, a-t-on besoin d'une grosse IA ? On compare trois IA de t
 
 - La **régression logistique**, la plus petite IA, classe correctement 97,6 % des SMS pour 0,000096 Wh les 1 000 SMS.
 - **DistilBERT** fait un peu mieux (98,6 %, F1 de 0,945 contre 0,906), mais consomme environ **3 700 fois plus**.
-- Le **mini-chatbot Qwen2.5** fait le moins bien (60 %, moins qu'une IA qui répondrait toujours « normal », qui aurait 87 %) et consomme environ **172 000 fois plus**.
+- Le **mini-chatbot Qwen2.5** fait le moins bien (60 %, moins qu'une IA qui répondrait toujours « normal », qui aurait 87 %) et consomme environ **172 000 fois plus** (19 000 fois depuis une mise à jour d'Ollama : voir [La démo](#la-démo)).
 
 Pour une tâche simple, la plus grosse IA n'est pas la meilleure.
 
@@ -49,6 +49,8 @@ Mesure officielle du 16 novembre 2026, en une seule exécution du notebook, sur 
 | DistilBERT | 98,6 % | 0,914 | 0,977 | 0,945 | 51 ms | 0,35 Wh | 0,020 g |
 | Qwen2.5 (200 SMS) | 60,0 % | 0,078 | 0,400 | 0,130 | 2,4 s | 17 Wh | 0,93 g |
 
+Depuis une mise à jour d'Ollama (27 novembre), Qwen2.5 est environ 8 fois plus rapide et 9 fois plus sobre sur ce PC : voir [La démo](#la-démo).
+
 - Sur les 200 SMS testés par le chatbot, la régression logistique a 98,5 % d'exactitude et DistilBERT 99,5 %.
 - Énergie par rapport à la régression logistique : × 3 664 pour DistilBERT, × 172 352 pour Qwen2.5.
 - Entraînement : 0,14 s (0,001 Wh) pour la régression logistique, 24 min (10 Wh) pour DistilBERT.
@@ -69,7 +71,7 @@ Chiffres complets : [resultats/comparison.csv](resultats/comparison.csv) et [res
 
 **Prérequis** : Python 3.11 ou plus récent (testé avec Python 3.14.2 sous Windows 11), [Ollama](https://ollama.com/download), quelques Go d'espace libre et une connexion Internet pour télécharger les données et les modèles (environ 700 Mo).
 
-1. Récupérer le projet : bouton **Code → Download ZIP** puis décompresser, ou `git clone` de ce dépôt .
+1. Récupérer le projet : bouton **Code → Download ZIP** puis décompresser, ou `git clone` de ce dépôt.
 2. Dans l'Invite de commandes Windows, depuis le dossier du projet :
    ```
    py -m venv .venv
@@ -93,11 +95,43 @@ Chiffres complets : [resultats/comparison.csv](resultats/comparison.csv) et [res
 
 Les résultats de la mesure officielle sont rangés dans les dossiers `resultats/` et `figures/`.
 
+## La démo
+
+Une petite page web qui tourne seulement sur votre PC : on écrit un SMS, et les trois IA disent si c'est un spam, avec le temps, l'énergie et le CO₂ de chacune, à côté des chiffres du poster.
+
+![La démo : un message normal que seul le chatbot prend pour un spam](figures/demo.png)
+
+1. Faire les étapes 1 à 3 de « Refaire l'expérience » (Python, paquets et Ollama).
+2. Une seule fois : lancer `demo_sms\1_entrainer_les_modeles.bat` (environ 25 minutes). Il réentraîne la régression logistique et DistilBERT exactement comme le notebook et les enregistre dans `demo_sms/modeles/` (environ 270 Mo, non versionné). On retrouve 97,6 % et 98,6 %, avec les mêmes pertes d'entraînement que la mesure officielle.
+3. Lancer `demo_sms\2_lancer_la_demo.bat` : la page s'ouvre dans le navigateur (http://127.0.0.1:5000). Ollama est démarré automatiquement s'il n'est pas déjà ouvert.
+
+Sous macOS ou Linux : `python demo_sms/entrainer_modeles.py`, puis `python demo_sms/app.py`.
+
+Dans la démo, le temps est mesuré en direct et l'énergie est estimée : temps × 25 W (la puissance moyenne pendant l'expérience officielle), puis CO₂ = énergie × 56 g par kWh.
+
+### Pourquoi le chatbot est plus rapide dans la démo
+
+Dans la démo, Qwen2.5 répond en environ 0,3 s par SMS, contre 2,4 s lors de la mesure officielle. On a remesuré avec CodeCarbon, sur le même PC, le 1er décembre 2026 :
+
+| Qwen2.5 | Temps par SMS | Processeur | Énergie / 1 000 SMS |
+|---|---|---|---|
+| Mesure officielle (16 novembre) | 2,40 s | 14,9 W | 16,6 Wh |
+| 1er décembre, appel comme dans le notebook (`localhost`) | 2,50 s | 4,2 W | 9,9 Wh |
+| 1er décembre, appel avec `127.0.0.1` (la démo) | 0,30 s | 11,8 W | 1,8 Wh |
+
+- Le 16 novembre, le processeur a travaillé pendant toute la mesure : l'énergie indiquée sur le poster a bien été consommée.
+- Le 1er décembre, le même modèle, avec la même question, ne calcule plus qu'environ 0,3 s par SMS. La seule différence connue est une mise à jour d'Ollama, installée le 27 novembre. Ses réponses, elles, n'ont pas changé : mêmes réponses au test du notebook, et 60 % de bonnes réponses sur 50 SMS du poster (script `demo_sms/verifier_qwen.py`).
+- Sous Windows, appeler Ollama avec `localhost` ajoute maintenant environ 2 s d'attente par question, probablement parce que Windows essaie d'abord l'adresse IPv6 `::1`. Pendant cette attente, le processeur se repose. La démo utilise donc `127.0.0.1`.
+- Avec cette version d'Ollama, Qwen2.5 consomme environ 1,8 Wh pour 1 000 SMS : environ 5 fois plus que DistilBERT et 19 000 fois plus que la régression logistique. Le classement des trois IA ne change pas, et Qwen2.5 reste la moins précise.
+
+La consommation d'une IA dépend donc aussi du logiciel qui la fait tourner, et elle peut changer d'une version à l'autre.
+
 ## Limites
 
 - Un seul PC et une seule tâche.
 - CodeCarbon mesure le processeur, mais estime la mémoire (10 W fixes, environ 40 % de l'énergie totale).
 - Le chatbot n'est testé que sur 200 SMS, et son score dépend beaucoup de la question qu'on lui pose.
+- Les mesures dépendent aussi des logiciels : une mise à jour d'Ollama a rendu Qwen2.5 environ 9 fois plus sobre sur ce PC (voir [La démo](#la-démo)).
 - Un seul entraînement de DistilBERT est mesuré. Sur deux essais, son exactitude variait entre 98,6 et 99,1 %.
 - Ne sont pas comptés : le pré-entraînement de DistilBERT et l'entraînement de Qwen, faits par leurs créateurs.
 - Les SMS datent de 2011 : les arnaques d'aujourd'hui sont différentes.

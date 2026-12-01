@@ -1,0 +1,41 @@
+DÉMO DE LA SOUTENANCE : LES 3 IA EN DIRECT
+==========================================
+
+Une page web qui marche seulement sur ton PC : tu écris un SMS, et les 3 IA (A, B, C)
+disent si c'est un spam, avec le temps, l'énergie et le CO2 de chacune.
+Rien à installer : tout est déjà dans le Python du projet.
+
+
+UNE SEULE FOIS (environ 25 minutes)
+-----------------------------------
+1. Mets ce dossier demo_sms dans le dossier IA_Frugale (à côté du notebook).
+2. Double-clique sur 1_entrainer_les_modeles.bat
+   Il réentraîne A et B exactement comme dans le notebook, puis les enregistre
+   dans un dossier « modeles ». Laisse le PC branché.
+3. À la fin, il affiche les scores : 97,6 % pour A et 98,6 % pour B (comme sur le poster).
+
+
+LE JOUR DE LA SOUTENANCE
+------------------------
+1. Double-clique sur 2_lancer_la_demo.bat et attends environ 30 secondes :
+   la page s'ouvre toute seule. Pas besoin d'ouvrir Ollama : la démo le démarre elle-même.
+2. Quand la carte C affiche « En attente d'un SMS », tout est prêt.
+3. Clique sur un exemple (ou écris un SMS en anglais), puis sur Analyser (ou touche Entrée).
+   Les 3 IA répondent dans la même page, l'une après l'autre.
+4. Touche F11 pour mettre la page en plein écran.
+5. Pour arrêter : ferme la fenêtre noire (ça arrête aussi Ollama si c'est la démo qui l'a lancé).
+
+
+SI ÇA NE MARCHE PAS
+-------------------
+- La carte C dit « Ollama démarre… » ou « Qwen se prépare… » : attends quelques secondes.
+- La carte C dit « Ollama n'est pas installé sur ce PC » : installe Ollama depuis ollama.com, puis relance la démo.
+- Windows bloque le double-clic : clique sur « Informations complémentaires », puis « Exécuter quand même ».
+- Sans les fichiers .bat, dans cmd :
+      cd %USERPROFILE%\IA_Frugale
+      .venv\Scripts\activate
+      cd demo_sms
+      python app.py
+- Le dossier « modeles » est trop gros pour GitHub : ne le mets pas sur GitHub.
+
+La page utilise la police Inter (la même que le poster), sous licence libre : voir LICENCE_police_Inter.txt.
